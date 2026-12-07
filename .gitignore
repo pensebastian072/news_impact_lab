@@ -4,3 +4,4 @@ __pycache__/
 data/
 out/*/events.parquet
 *.pyc
+out/round2/*/events.parquet

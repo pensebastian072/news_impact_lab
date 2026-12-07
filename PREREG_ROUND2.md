@@ -104,4 +104,37 @@ Not a trading system, as in round 1.
 
 ## Deviations
 
-None yet.
+Written before any round-2 number was computed, unless stated otherwise.
+
+**1. Copper headline set from the archive only.** The Alpaca news API answered every
+request for 2022 to 2025 with zero items on 2026-12-07 (SPY and FCX across four test
+months, through alpaca-py and through plain HTTP), so nothing could be fetched. The copper
+set is therefore the same definition (tagged CPER, COPX, FCX, SCCO, TECK, BHP or RIO, the
+word "copper" in the headline) applied to the round-1 archive, which holds the items
+co-tagged with its own symbols: 46 headlines. Under the registered rule HG is thin
+(fewer than 300 headlines) and is reported without a verdict. The loader also reads a
+fetched cache, so a later successful fetch would add to it. While diagnosing, one query
+without a date range returned five FCX items dated November 2026; only their timestamps
+were displayed, nothing was stored or used.
+
+**2. Clarifications, decided in code before any round-2 number:**
+
+- *Windows across a closed market.* "No window may cross it" is applied to every
+  window: a return, a z, and each H1 window mean (0..4, -5..-1, -30..-6) needs every
+  minute in it known. Round 1 averaged whatever minutes were present.
+- *Clock change in autumn.* The repeated New York hour maps two real minutes onto one
+  slot; those bars are dropped, so that hour is a closed market. The missing hour in
+  spring is closed by construction.
+- *Corrupt-bar day.* Same thresholds; the day is the New York calendar day (a grid row),
+  not the UTC day.
+- *"Normal" (1.0).* The move multiple is scaled over the minutes of 2022 to 2025 only;
+  November and December 2021 are baseline warm-up.
+- *C1 "clearly less".* Both one-minute-shifted correlations below half the unshifted one.
+- *C2.* Compares the H1 difference for all regular-hours headlines (H6 row "regular")
+  with round 1's "all headlines" H1 difference.
+- *H6 and H7.* Also reported for fresh headlines, and H7 also split into the 08:30 and
+  10:00 windows. Descriptive, as registered.
+- *Thin.* Counted on measured headlines and on days with a measured headline; a thin
+  market's verdict fields are left empty.
+- *Download.* The API's `end` is exclusive and takes a time of day, so each window asks
+  for `end = <last day> 23:59:59`; no request names a 2026 date.
