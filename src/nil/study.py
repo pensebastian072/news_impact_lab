@@ -1,0 +1,310 @@
+"""Event table and the descriptive tests H1, H1b, H2 and H3 from PREREG.md."""
+from __future__ import annotations
+
+import warnings
+
+import numpy as np
+import pandas as pd
+
+from . import config
+from .grid import Grid, Windows, take
+from .topics import TOPIC_ORDER, classify
+
+BP = 1e4
+
+
+# --------------------------------------------------------------------------- events
+def build_events(news: pd.DataFrame, grid: Grid) -> pd.DataFrame:
+    """One row per headline with its topic and the moves around it."""
+    ev = news.copy()
+    labels = [classify(h) for h in ev["headline"]]
+    ev["topic"] = [t for t, _ in labels]
+    ev["reactive"] = [r for _, r in labels]
+    gap = ev["ts"].diff().dt.total_seconds() / 60.0
+    ev["fresh"] = gap.isna() | (gap > config.FRESH_GAP_MIN)
+
+    e, ok = grid.locate(ev["ts"])
+    win = Windows(grid)
+    ev["in_session"] = ok
+    ev["e"] = e
+    ev["e_placebo"] = e - grid.width if grid.pad_l else e - grid.n_min
+    ev["day"] = grid.days[np.clip(grid.day_of(e), 0, len(grid.days) - 1)]
+    ev["col"] = (e % grid.width) - grid.pad_l
+    for h in config.HORIZONS:
+        ev[f"ret_{h}"] = np.where(ok, win.ret(e, 0, h) * BP, np.nan)
+        ev[f"z_{h}"] = np.where(ok, win.z(e, 0, h), np.nan)
+    ev["ret_pre30"] = np.where(ok, win.ret(e, -config.PRE_MIN, 0) * BP, np.nan)
+    ev["z_pre30"] = np.where(ok, win.z(e, -config.PRE_MIN, 0), np.nan)
+    ev["measured"] = ok & ev["z_15"].notna()
+    return ev
+
+
+# ------------------------------------------------------------------------ reference
+def reference(grid: Grid) -> dict:
+    """What every minute of the sample looks like, headline or not."""
+    win = Windows(grid)
+    idx = grid.real_index()
+    a = np.abs(grid.r) / np.sqrt(grid.sig2)
+    out = {"unit_abs": float(np.nanmean(a[idx])), "minutes": int(np.isfinite(a[idx]).sum())}
+    for h in config.HORIZONS:
+        z = win.z(idx, 0, h)
+        ret = win.ret(idx, 0, h) * BP
+        out[f"abs_z_{h}"] = float(np.nanmean(np.abs(z)))
+        out[f"big_{h}"] = float(np.nanmean(np.abs(z[np.isfinite(z)]) >= config.BIG_Z))
+        out[f"z2_{h}"] = float(np.nanmean(z ** 2))
+        out[f"abs_bp_{h}"] = float(np.nanmean(np.abs(ret[np.isfinite(z)])))
+    return out
+
+
+def _multiple(grid: Grid, ref: dict) -> np.ndarray:
+    """Size of each one-minute move as a multiple of normal (sample mean = 1)."""
+    return np.abs(grid.r) / np.sqrt(grid.sig2) / ref["unit_abs"]
+
+
+def _window_mean(mat: np.ndarray, taus: np.ndarray, lo: int, hi: int) -> np.ndarray:
+    sel = (taus >= lo) & (taus <= hi)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        return np.nanmean(mat[:, sel], axis=1)
+
+
+# ------------------------------------------------------------------------ H1 / H1b
+SUBSETS = {
+    "all headlines": lambda d: np.ones(len(d), dtype=bool),
+    "fresh headlines": lambda d: d["fresh"].values,
+    "not price-describing": lambda d: ~d["reactive"].values,
+    "fresh, not price-describing": lambda d: d["fresh"].values & ~d["reactive"].values,
+}
+
+
+def impact(ev: pd.DataFrame, grid: Grid, ref: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Return (curve by minute offset, H1 / H1b test table)."""
+    d = ev[ev["in_session"]].reset_index(drop=True)
+    taus = np.arange(-config.PRE_MIN, config.POST_MIN + 1)
+    mult = _multiple(grid, ref)
+    mat = take(mult, d["e"].values[:, None] + taus[None, :])
+    pl = take(mult, d["e_placebo"].values[:, None] + taus[None, :])
+
+    curve = pd.DataFrame({"minute": taus})
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        for name, pick in SUBSETS.items():
+            curve[name] = np.nanmean(mat[pick(d)], axis=0)
+        curve["same clock time, day before"] = np.nanmean(pl, axis=0)
+
+    post = _window_mean(mat, taus, *config.POST_WINDOW)
+    near = _window_mean(mat, taus, *config.NEAR_WINDOW)
+    pre = _window_mean(mat, taus, *config.PRE_WINDOW)
+    pl_post = _window_mean(pl, taus, *config.POST_WINDOW)
+
+    rows = []
+    for name, pick in SUBSETS.items():
+        m = pick(d)
+        for test, a, b in (
+            ("H1 after vs before (0..4 minus -30..-6)", post, pre),
+            ("H1b just before vs before (-5..-1 minus -30..-6)", near, pre),
+            ("placebo check: after vs day before (0..4)", post, pl_post),
+        ):
+            ok = m & np.isfinite(a) & np.isfinite(b)
+            daily = pd.Series((a - b)[ok]).groupby(d["day"].values[ok]).mean()
+            n = len(daily)
+            sd = daily.std(ddof=1) if n > 1 else np.nan
+            rows.append({
+                "subset": name, "test": test,
+                "level_a": float(np.mean(a[ok])) if ok.any() else np.nan,
+                "level_b": float(np.mean(b[ok])) if ok.any() else np.nan,
+                "diff_day_mean": float(daily.mean()) if n else np.nan,
+                "t_days": float(daily.mean() / (sd / np.sqrt(n))) if n > 1 and sd > 0 else np.nan,
+                "days": int(n), "headlines": int(ok.sum()),
+            })
+    return curve, pd.DataFrame(rows)
+
+
+def decay(curve: pd.DataFrame) -> pd.DataFrame:
+    """Average move multiple in fixed windows around the headline."""
+    spans = [("-30..-6", -30, -6), ("-5..-1", -5, -1), ("0..1", 0, 1), ("2..5", 2, 5),
+             ("6..15", 6, 15), ("16..30", 16, 30), ("31..60", 31, 60)]
+    cols = [c for c in curve.columns if c != "minute"]
+    rows = []
+    for label, lo, hi in spans:
+        sel = (curve["minute"] >= lo) & (curve["minute"] <= hi)
+        rows.append({"minutes": label, **{c: float(curve.loc[sel, c].mean()) for c in cols}})
+    return pd.DataFrame(rows)
+
+
+# ------------------------------------------------------------------------------ H2
+def topics(ev: pd.DataFrame, ref: dict) -> pd.DataFrame:
+    d = ev[ev["measured"]]
+
+    def row(label: str, g: pd.DataFrame, kind: str) -> dict:
+        absz = g["z_15"].abs()
+        daily = absz.groupby(g["day"]).mean()
+        n = len(daily)
+        sd = daily.std(ddof=1) if n > 1 else np.nan
+        big = float((absz >= config.BIG_Z).mean()) if len(g) else np.nan
+        return {
+            "group": label, "kind": kind,
+            "headlines": int(len(g)), "days": int(n),
+            "abs_move_bp_5m": float(g["ret_5"].abs().mean()),
+            "abs_move_bp_15m": float(g["ret_15"].abs().mean()),
+            "abs_move_bp_60m": float(g["ret_60"].abs().mean()),
+            "abs_z_15m": float(absz.mean()),
+            "big_share": big,
+            "big_vs_any_minute": big / ref["big_15"] if ref["big_15"] else np.nan,
+            "abs_z_30m_before": float(g["z_pre30"].abs().mean()),
+            "price_describing_share": float(g["reactive"].mean()) if len(g) else np.nan,
+            "t_days_vs_any_minute": float((daily.mean() - ref["abs_z_15"]) / (sd / np.sqrt(n)))
+            if n > 1 and sd > 0 else np.nan,
+            "thin": bool(n < config.THIN_TOPIC_DAYS),
+        }
+
+    rows = [{
+        "group": "any minute of the sample", "kind": "reference",
+        "headlines": ref["minutes"], "days": np.nan,
+        "abs_move_bp_5m": ref["abs_bp_5"], "abs_move_bp_15m": ref["abs_bp_15"],
+        "abs_move_bp_60m": ref["abs_bp_60"], "abs_z_15m": ref["abs_z_15"],
+        "big_share": ref["big_15"], "big_vs_any_minute": 1.0,
+        "abs_z_30m_before": np.nan, "price_describing_share": np.nan,
+        "t_days_vs_any_minute": np.nan, "thin": False,
+    }]
+    rows.append(row("all headlines", d, "subset"))
+    rows.append(row("fresh headlines", d[d["fresh"]], "subset"))
+    rows.append(row("price-describing", d[d["reactive"]], "subset"))
+    rows.append(row("not price-describing", d[~d["reactive"]], "subset"))
+    for t in TOPIC_ORDER:
+        g = d[d["topic"] == t]
+        if len(g):
+            rows.append(row(t, g, "topic"))
+    return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------- forward returns
+def _forward(grid: Grid) -> dict[int, np.ndarray]:
+    """Close-to-close log return over the next k trading days, per day index."""
+    c = np.log(grid.closes())
+    out = {}
+    for k in (1, 5, 20):
+        f = np.full(len(c), np.nan)
+        f[:-k] = c[k:] - c[:-k]
+        out[k] = f
+    return out
+
+
+def top_events(ev: pd.DataFrame, grid: Grid, n: int = 60) -> pd.DataFrame:
+    """Largest 15-minute reactions, at most one per half hour and three per day."""
+    d = ev[ev["measured"]].copy()
+    win = Windows(grid)
+    fwd = _forward(grid)
+    logc = np.log(grid.closes())
+    di = grid.day_of(d["e"].values)
+    d["abs_z"] = d["z_15"].abs()
+    d["bucket"] = d["col"] // 30
+    near = d.groupby(["day", "bucket"])["id"].transform("size")
+    d["headlines_same_half_hour"] = near
+    d["to_close_pct"] = (logc[di] - take(win.logp, d["e"].values - 1)) * 100
+    for k in (1, 5, 20):
+        d[f"next_{k}d_pct"] = fwd[k][di] * 100
+    d = d.sort_values("abs_z", ascending=False)
+    d = d.drop_duplicates(["day", "bucket"])
+    d = d[d.groupby("day").cumcount() < 3].head(n)
+    out = pd.DataFrame({
+        "time_local": d["ts"].dt.tz_convert(grid.tz).dt.tz_localize(None),
+        "headline": d["headline"],
+        "topic": d["topic"],
+        "price_describing": d["reactive"],
+        "headlines_same_half_hour": d["headlines_same_half_hour"],
+        "move_1m_pct": d["ret_1"] / 100, "move_5m_pct": d["ret_5"] / 100,
+        "move_15m_pct": d["ret_15"] / 100, "move_60m_pct": d["ret_60"] / 100,
+        "times_normal_15m": d["z_15"],
+        "move_30m_before_pct": d["ret_pre30"] / 100,
+        "headline_to_close_pct": d["to_close_pct"],
+        "next_1d_pct": d["next_1d_pct"], "next_5d_pct": d["next_5d_pct"],
+        "next_20d_pct": d["next_20d_pct"],
+    })
+    return out.reset_index(drop=True)
+
+
+# ------------------------------------------------------------------------------ H3
+def _spaced(day_idx: np.ndarray, k: int) -> np.ndarray:
+    """Greedy pick, in time order, of events at least k trading days apart."""
+    keep = np.zeros(len(day_idx), dtype=bool)
+    last = -10 ** 9
+    for i, di in enumerate(day_idx):
+        if di - last >= k:
+            keep[i] = True
+            last = di
+    return keep
+
+
+def drift(ev: pd.DataFrame, grid: Grid) -> pd.DataFrame:
+    d = ev[ev["measured"] & (ev["z_15"].abs() >= config.BIG_Z)].copy()
+    d = d[d["col"] <= grid.n_min - 30]             # leave room after the first 15 minutes
+    d["abs_z"] = d["z_15"].abs()
+    d = d.sort_values("abs_z", ascending=False).drop_duplicates("day").sort_values("ts")
+    win = Windows(grid)
+    fwd = _forward(grid)
+    logc = np.log(grid.closes())
+    e = d["e"].values
+    di = grid.day_of(e)
+    s = np.sign(d["ret_15"].values)
+    later = {
+        "rest of the day": (logc[di] - take(win.logp, e - 1 + 15), 1),
+        "next 1 day": (fwd[1][di], 1),
+        "next 5 days": (fwd[5][di], 5),
+        "next 20 days": (fwd[20][di], 20),
+    }
+    plain = {"rest of the day": np.nan, "next 1 day": np.nanmean(fwd[1]),
+             "next 5 days": np.nanmean(fwd[5]), "next 20 days": np.nanmean(fwd[20])}
+    rows = []
+    for subset, pick in (("all big reactions", s != 0), ("up moves", s > 0), ("down moves", s < 0)):
+        for label, (raw, k) in later.items():
+            ok = pick & np.isfinite(raw)
+            if k > 1:
+                idx = np.where(ok)[0]
+                keep = _spaced(di[idx], k)
+                ok = np.zeros(len(ok), dtype=bool)
+                ok[idx[keep]] = True
+            x = (s * raw)[ok] * BP
+            n = len(x)
+            sd = x.std(ddof=1) if n > 1 else np.nan
+            rows.append({
+                "subset": subset, "later_window": label, "events": int(n),
+                "same_direction_bp": float(x.mean()) if n else np.nan,
+                "t": float(x.mean() / (sd / np.sqrt(n))) if n > 1 and sd > 0 else np.nan,
+                "kept_going_share": float((x > 0).mean()) if n else np.nan,
+                "asset_average_bp_any_day": float(plain[label] * BP)
+                if np.isfinite(plain[label]) else np.nan,
+            })
+    return pd.DataFrame(rows)
+
+
+# --------------------------------------------------------------------------- inputs
+def inputs(news: pd.DataFrame, bars: pd.DataFrame, grid: Grid, ev: pd.DataFrame, ref: dict) -> pd.DataFrame:
+    """Range and coverage sweep of what goes into the study."""
+    block = grid.r.reshape(len(grid.days), grid.width)[:, grid.pad_l:grid.pad_l + grid.n_min]
+    bars_day = bars.groupby(bars["timestamp"].dt.tz_convert(grid.tz).dt.date).size()
+    worst = np.nanmax(np.abs(block))
+    rows = [
+        ("first headline", str(news["ts"].min())),
+        ("last headline", str(news["ts"].max())),
+        ("headlines tagged to the asset", len(news)),
+        ("headlines inside trading hours", int(ev["in_session"].sum())),
+        ("headlines measured (15 minute move available)", int(ev["measured"].sum())),
+        ("share measured", float(ev["measured"].mean())),
+        ("days with a measured headline", int(ev.loc[ev["measured"], "day"].nunique())),
+        ("fresh share of measured", float(ev.loc[ev["measured"], "fresh"].mean())),
+        ("price-describing share of measured", float(ev.loc[ev["measured"], "reactive"].mean())),
+        ("exact duplicate headline text share", float(news["headline"].duplicated().mean())),
+        ("trading days in the price grid", len(grid.days)),
+        ("first trading day", str(grid.days.min())),
+        ("last trading day", str(grid.days.max())),
+        ("median 1-minute bars per day", float(bars_day.median())),
+        ("minutes per full day", grid.n_min),
+        ("share of minutes with no change in price", float(np.nanmean(block == 0))),
+        ("largest one-minute move, percent", float(worst * 100)),
+        ("one-minute moves above 2 percent", int(np.nansum(np.abs(block) > 0.02))),
+        ("baseline check: mean squared z at 1 minute (1.0 = calibrated)", ref["z2_1"]),
+        ("baseline check: mean squared z at 15 minutes", ref["z2_15"]),
+        ("any minute: share of big 15 minute moves", ref["big_15"]),
+    ]
+    return pd.DataFrame(rows, columns=["check", "value"])
