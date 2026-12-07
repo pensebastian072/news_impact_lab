@@ -108,3 +108,15 @@ def test_topics():
     assert classify("Oil jumps after Iran closes Strait of Hormuz") == ("geopolitics", True)
     assert classify("Stocks tumble into the close") == ("market_wrap", True)
     assert classify("A quiet afternoon") == ("other", False)
+
+
+def test_corrupt_day_is_dropped_and_a_fast_real_day_is_kept():
+    from nil.load import corrupt_days
+
+    bars = _fund_bars(n_days=3, jump_day=1, jump_minute=100, jump=0.03)   # a real 3 percent minute
+    assert corrupt_days(bars) == set()
+    broken = bars.copy()
+    day2 = broken["timestamp"].dt.floor("D") == broken["timestamp"].dt.floor("D").max()
+    idx = broken.index[day2][50:70]
+    broken.loc[idx, "close"] = 140.0                                      # closes stuck far from the opens
+    assert len(corrupt_days(broken)) == 1

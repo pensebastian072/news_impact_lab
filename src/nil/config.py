@@ -36,6 +36,11 @@ VOL_LOOKBACK_DAYS = 60
 VOL_MIN_DAYS = 20
 TOD_SMOOTH_MIN = 5
 
+# Corrupt-bar rule (deviation 1 in PREREG.md), decided from prices alone.
+CORRUPT_MISMATCH = 0.005
+CORRUPT_MISMATCH_BARS = 10
+CORRUPT_JUMP = 0.05
+
 BIG_Z = 2.0
 FRESH_GAP_MIN = 30
 THIN_TOPIC_DAYS = 30

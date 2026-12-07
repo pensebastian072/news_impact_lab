@@ -113,4 +113,19 @@ on data not used here, with costs.
 
 ## Deviations
 
-None yet.
+**1. Corrupt-bar rule (added after the first run, before any Bitcoin result was used).**
+The input sweep of the first run showed that the Bitcoin bars are broken in stretches:
+123 one-minute "moves" above 2 percent, the largest 33.6 percent, with closes stuck far
+from the next bar's open (3,603 of the 3,757 such bars are in 2023). The baseline check
+read 2.84 where 1.0 is calibrated. A rule decided from prices alone now drops a day when,
+among bars one minute apart, 10 or more closes sit more than 0.5 percent from the next
+open, or any one-minute move is above 5 percent. It is applied to every asset. It drops
+20 Bitcoin days and no day of the four funds, whose results are identical to the first
+run (commit `first registered run`). After it the Bitcoin baseline check reads 1.19.
+The Bitcoin verdicts did not change: H1 failed before (t = -0.6) and after (t = -0.2).
+
+**2. Reporting only: nearby headlines in the biggest-reaction table.** The headline with
+the largest reaction in a burst is often not the one that caused the move (on
+2025-04-09 the table first named a court ruling published in the same minute as the
+tariff pause). The table now also lists the other headlines within five minutes. No
+measured number changed.

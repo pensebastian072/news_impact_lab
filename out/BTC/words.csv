@@ -1,51 +1,51 @@
 side,phrase,weight,headlines
-more often a big reaction,post,1.5036294761386213,96
-more often a big reaction,sell,1.4761277232095418,177
-more often a big reaction,700,1.432733857902059,29
-more often a big reaction,hedge,1.4161150902149808,65
-more often a big reaction,ecash,1.4125566561775305,6
-more often a big reaction,research,1.2545816271416135,102
-more often a big reaction,wins,1.2470703472049978,36
-more often a big reaction,another,1.2243788716395214,164
-more often a big reaction,xrp price,1.1524050610325831,13
-more often a big reaction,strategy,1.145117634149046,254
-more often a big reaction,action,1.125723952068326,73
-more often a big reaction,crisis,1.0875998480545142,54
-more often a big reaction,bitcoin futures,1.0819473821154433,15
-more often a big reaction,dogecoin move,1.0509808512993168,14
-more often a big reaction,falls,1.0456287217972768,263
-more often a big reaction,reveal,1.0448670092615806,15
-more often a big reaction,stablecoins,1.031483075272052,41
-more often a big reaction,reserve,1.0310633148913222,216
-more often a big reaction,sector,1.0238285010606325,37
-more often a big reaction,liquidation,1.0144674397985902,33
-more often a big reaction,book,1.009101977792938,22
-more often a big reaction,1b,1.0078193593545324,72
-more often a big reaction,cycle,0.9954733238147749,94
-more often a big reaction,for investors,0.9928414912295663,26
-more often a big reaction,about the,0.9908238465706518,18
-less often a big reaction,crypto analyst,-1.577513130645956,215
-less often a big reaction,after,-1.1800963007942509,939
-less often a big reaction,crypto exchange,-1.145042928275424,95
-less often a big reaction,tech,-1.0688608204412633,262
-less often a big reaction,up,-1.062682417229004,693
-less often a big reaction,gamestop,-1.0090997461920337,103
-less often a big reaction,bitcoin ethereum,-0.9514172616775803,2003
-less often a big reaction,nearly,-0.9262732859262055,95
-less often a big reaction,against,-0.9233154397228727,177
-less often a big reaction,miners,-0.8774245346550994,109
-less often a big reaction,bullish,-0.8506262061420103,279
-less often a big reaction,july,-0.8412066172128932,69
-less often a big reaction,bitcoin could,-0.8328711942947311,138
-less often a big reaction,us,-0.8316989161581798,951
-less often a big reaction,new,-0.8215978171558935,615
-less often a big reaction,green,-0.8187264990008826,66
-less often a big reaction,ahead of,-0.8117379288586614,406
-less often a big reaction,most,-0.8098132807314019,143
-less often a big reaction,says crypto,-0.8089864996537006,108
-less often a big reaction,onto,-0.8089601954216901,326
-less often a big reaction,growth,-0.8044715490201467,101
-less often a big reaction,or,-0.8015497444674908,299
-less often a big reaction,benzinga,-0.7910410285168219,280
-less often a big reaction,gold,-0.7888796457761503,457
-less often a big reaction,own,-0.7847855842961157,64
+more often a big reaction,post,1.5905949318941732,92
+more often a big reaction,700,1.4569755794932553,28
+more often a big reaction,ecash,1.4139358440913832,6
+more often a big reaction,hedge,1.4088894381297037,65
+more often a big reaction,research,1.3319507354208875,102
+more often a big reaction,sell,1.2161129001518967,172
+more often a big reaction,1b,1.1896653592513446,72
+more often a big reaction,asset,1.166375452739314,168
+more often a big reaction,wins,1.1459946147405282,34
+more often a big reaction,xrp price,1.13630254987921,13
+more often a big reaction,action,1.1246108994148831,71
+more often a big reaction,bitcoin futures,1.1115721316100378,14
+more often a big reaction,account,1.1046286452847776,41
+more often a big reaction,crisis,1.1021343863437543,52
+more often a big reaction,strategy,1.082417742525787,254
+more often a big reaction,another,1.077440060358873,162
+more often a big reaction,stablecoins,1.0668546384722668,39
+more often a big reaction,liquidity,1.052412889478811,58
+more often a big reaction,dogecoin move,1.0465642460527234,14
+more often a big reaction,falls,1.0442254023363595,257
+more often a big reaction,reveal,1.0436769865251487,15
+more often a big reaction,slide,1.0362256141571093,104
+more often a big reaction,sector,1.0206605689479011,36
+more often a big reaction,liquidation,1.0162766307547308,33
+more often a big reaction,book,0.9905587702045463,22
+less often a big reaction,crypto analyst,-1.3924954622821524,214
+less often a big reaction,against,-1.2078939071858408,173
+less often a big reaction,up,-1.1095061140880669,676
+less often a big reaction,after,-1.0804325825218015,923
+less often a big reaction,could,-1.0543094915981892,779
+less often a big reaction,gamestop,-1.0420506795040412,103
+less often a big reaction,us,-1.0376570889830152,930
+less often a big reaction,crypto exchange,-1.0333710929970157,94
+less often a big reaction,see,-0.8887729073160772,203
+less often a big reaction,miners,-0.8764444797551948,108
+less often a big reaction,exclusive,-0.8740450011631414,196
+less often a big reaction,july,-0.8602289954196136,69
+less often a big reaction,bullish,-0.8527290522614115,277
+less often a big reaction,green,-0.8446835495140638,66
+less often a big reaction,tech,-0.842384802543218,259
+less often a big reaction,most,-0.8390350009047598,142
+less often a big reaction,still,-0.829443344187716,164
+less often a big reaction,gold,-0.8159197100725409,453
+less often a big reaction,growth,-0.8154421302513714,100
+less often a big reaction,bitcoin could,-0.7987455345975502,136
+less often a big reaction,onto,-0.791010605088691,324
+less often a big reaction,fed rate,-0.7890300495799142,83
+less often a big reaction,ahead of,-0.7836238434529303,400
+less often a big reaction,jump,-0.7668519327270942,57
+less often a big reaction,buffett,-0.7657765395129266,70

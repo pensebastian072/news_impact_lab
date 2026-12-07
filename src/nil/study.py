@@ -204,15 +204,28 @@ def top_events(ev: pd.DataFrame, grid: Grid, n: int = 60) -> pd.DataFrame:
     d["to_close_pct"] = (logc[di] - take(win.logp, d["e"].values - 1)) * 100
     for k in (1, 5, 20):
         d[f"next_{k}d_pct"] = fwd[k][di] * 100
+    everyone = d[["ts", "headline"]].sort_values("ts")
     d = d.sort_values("abs_z", ascending=False)
     d = d.drop_duplicates(["day", "bucket"])
     d = d[d.groupby("day").cumcount() < 3].head(n)
+    # The largest reaction in a burst is not always the headline that caused it,
+    # so list what else was published within five minutes.
+    span = pd.Timedelta(minutes=5)
+    d["nearby"] = [
+        " | ".join(
+            h[:140] for h in everyone.loc[
+                (everyone["ts"] >= t0 - span) & (everyone["ts"] <= t0 + span)
+                & (everyone["headline"] != own), "headline"].head(5)
+        )
+        for t0, own in zip(d["ts"], d["headline"])
+    ]
     out = pd.DataFrame({
         "time_local": d["ts"].dt.tz_convert(grid.tz).dt.tz_localize(None),
         "headline": d["headline"],
         "topic": d["topic"],
         "price_describing": d["reactive"],
         "headlines_same_half_hour": d["headlines_same_half_hour"],
+        "other_headlines_within_5_min": d["nearby"],
         "move_1m_pct": d["ret_1"] / 100, "move_5m_pct": d["ret_5"] / 100,
         "move_15m_pct": d["ret_15"] / 100, "move_60m_pct": d["ret_60"] / 100,
         "times_normal_15m": d["z_15"],
@@ -296,6 +309,7 @@ def inputs(news: pd.DataFrame, bars: pd.DataFrame, grid: Grid, ev: pd.DataFrame,
         ("price-describing share of measured", float(ev.loc[ev["measured"], "reactive"].mean())),
         ("exact duplicate headline text share", float(news["headline"].duplicated().mean())),
         ("trading days in the price grid", len(grid.days)),
+        ("days dropped for corrupt bars", int(bars.attrs.get("corrupt_days", 0))),
         ("first trading day", str(grid.days.min())),
         ("last trading day", str(grid.days.max())),
         ("median 1-minute bars per day", float(bars_day.median())),

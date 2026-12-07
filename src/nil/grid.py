@@ -76,6 +76,9 @@ def build_grid(bars: pd.DataFrame, session: str) -> Grid:
     open_v = bars["open"].values[keep].astype(float)
 
     days = np.unique(day)
+    if not rth:
+        # every calendar day gets a row, so the flat array stays continuous in time
+        days = np.arange(days[0], days[-1] + np.timedelta64(1, "D"), dtype="datetime64[D]")
     di = np.searchsorted(days, day)
     n_days = len(days)
     width = pad_l + n_min + pad_r
@@ -99,7 +102,8 @@ def build_grid(bars: pd.DataFrame, session: str) -> Grid:
         wide[:, pad_l:pad_l + n_min] = filled
         wide[:, pad_l - 1] = day_open             # price just before the first minute
     else:
-        wide[:, :] = pd.Series(close.ravel()).ffill().values.reshape(n_days, n_min)
+        wide[:, :] = pd.Series(close.ravel()).ffill().to_numpy(copy=True).reshape(n_days, n_min)
+        wide[np.isnan(close).all(axis=1)] = np.nan   # a day with no bars stays unknown
 
     price = wide.ravel()
     logp = np.log(price)

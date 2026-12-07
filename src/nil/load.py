@@ -61,4 +61,27 @@ def load_bars(symbol: str) -> pd.DataFrame:
         df["timestamp"] < pd.Timestamp(config.END, tz="UTC")
     )
     df = df[in_range].drop_duplicates("timestamp").sort_values("timestamp")
-    return df.reset_index(drop=True)
+    df = df.reset_index(drop=True)
+    bad = corrupt_days(df)
+    df = df[~df["timestamp"].dt.floor("D").isin(bad)].reset_index(drop=True)
+    df.attrs["corrupt_days"] = len(bad)
+    return df
+
+
+def corrupt_days(df: pd.DataFrame) -> set:
+    """UTC days whose bars cannot be trusted. Decided from prices alone.
+
+    A day is dropped when, among bars one minute apart, it has
+    config.CORRUPT_MISMATCH_BARS or more closes that sit more than
+    config.CORRUPT_MISMATCH away from the next bar's open, or any one-minute
+    move above config.CORRUPT_JUMP. Real fast markets do neither: the next
+    trade prints near the last one, and a 5 percent minute is a broken print.
+    """
+    nxt = (df["timestamp"].shift(-1) - df["timestamp"]).dt.total_seconds() == 60
+    prv = (df["timestamp"] - df["timestamp"].shift(1)).dt.total_seconds() == 60
+    close, open_next = df["close"], df["open"].shift(-1)
+    mismatch = nxt & ((close / open_next - 1).abs() > config.CORRUPT_MISMATCH)
+    jump = prv & ((close / close.shift(1) - 1).abs() > config.CORRUPT_JUMP)
+    day = df["timestamp"].dt.floor("D")
+    per_day = mismatch.groupby(day).sum()
+    return set(per_day[per_day >= config.CORRUPT_MISMATCH_BARS].index) | set(day[jump])

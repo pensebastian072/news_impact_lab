@@ -10,6 +10,7 @@ fresh share of measured,0.9172494172494172
 price-describing share of measured,0.3298368298368298
 exact duplicate headline text share,0.0
 trading days in the price grid,1002
+days dropped for corrupt bars,0
 first trading day,2022-01-03
 last trading day,2025-12-31
 median 1-minute bars per day,204.0

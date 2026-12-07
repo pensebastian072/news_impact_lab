@@ -78,7 +78,7 @@ def charts(assets: list[str]) -> None:
             ax.spines[side].set_visible(False)
         for side in ("left", "bottom"):
             ax.spines[side].set_color(GRID_C)
-    axes.ravel()[0].legend(frameon=False, fontsize=8, loc="upper left")
+    axes.ravel()[0].legend(frameon=False, fontsize=8, loc="upper right")
     fig.suptitle("How much the price moves around a headline, minute by minute",
                  x=0.01, ha="left", fontsize=13, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
