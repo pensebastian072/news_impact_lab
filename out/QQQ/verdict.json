@@ -1,0 +1,16 @@
+{
+  "asset": "QQQ",
+  "H1_t_all": 0.8177631904951467,
+  "H1_t_fresh": 1.2573910968355668,
+  "H1_holds": false,
+  "H1b_t_all": 0.7651346618330594,
+  "H1b_t_fresh": 0.24445522464460367,
+  "H4_blocks_C_beats_A": 3,
+  "H4_blocks": 5,
+  "H4_mean_C_minus_A": 0.013180628353737211,
+  "H4_holds": false,
+  "H5_blocks_above_0.52": 1,
+  "H5_blocks": 3,
+  "H5_mean_auc": 0.5092550737940809,
+  "H5_holds": false
+}

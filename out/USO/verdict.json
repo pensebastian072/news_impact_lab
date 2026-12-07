@@ -1,0 +1,16 @@
+{
+  "asset": "USO",
+  "H1_t_all": 7.179980550373708,
+  "H1_t_fresh": 6.424107933120716,
+  "H1_holds": true,
+  "H1b_t_all": 6.09075593658708,
+  "H1b_t_fresh": 5.447063553506294,
+  "H4_blocks_C_beats_A": 3,
+  "H4_blocks": 6,
+  "H4_mean_C_minus_A": -0.002049274870126618,
+  "H4_holds": false,
+  "H5_blocks_above_0.52": 2,
+  "H5_blocks": 6,
+  "H5_mean_auc": 0.504788017804166,
+  "H5_holds": false
+}

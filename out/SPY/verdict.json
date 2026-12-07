@@ -1,0 +1,16 @@
+{
+  "asset": "SPY",
+  "H1_t_all": 7.605675224404342,
+  "H1_t_fresh": 3.4511641134812323,
+  "H1_holds": true,
+  "H1b_t_all": 5.224676039614228,
+  "H1b_t_fresh": 1.6401789204077621,
+  "H4_blocks_C_beats_A": 3,
+  "H4_blocks": 6,
+  "H4_mean_C_minus_A": 0.0161277454396662,
+  "H4_holds": false,
+  "H5_blocks_above_0.52": 2,
+  "H5_blocks": 6,
+  "H5_mean_auc": 0.5122903417682694,
+  "H5_holds": false
+}

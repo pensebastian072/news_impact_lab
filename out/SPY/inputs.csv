@@ -1,0 +1,22 @@
+check,value
+first headline,2022-01-01 14:18:12+00:00
+last headline,2025-12-31 21:21:36+00:00
+headlines tagged to the asset,34733
+headlines inside trading hours,23250
+headlines measured (15 minute move available),22001
+share measured,0.6334321826505053
+days with a measured headline,982
+fresh share of measured,0.1821280850870415
+price-describing share of measured,0.11472205808826871
+exact duplicate headline text share,0.008752483229205655
+trading days in the price grid,1002
+first trading day,2022-01-03
+last trading day,2025-12-31
+median 1-minute bars per day,394.0
+minutes per full day,390
+share of minutes with no change in price,0.03545217257792108
+"largest one-minute move, percent",2.6321725747356695
+one-minute moves above 2 percent,1
+baseline check: mean squared z at 1 minute (1.0 = calibrated),1.1011341849858416
+baseline check: mean squared z at 15 minutes,1.051081718527861
+any minute: share of big 15 minute moves,0.0520937371582216

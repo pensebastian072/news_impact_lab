@@ -1,0 +1,16 @@
+{
+  "asset": "GLD",
+  "H1_t_all": 0.29171478347506186,
+  "H1_t_fresh": 0.6306622702026871,
+  "H1_holds": false,
+  "H1b_t_all": 0.3626276930265977,
+  "H1b_t_fresh": -0.028124553676858656,
+  "H4_blocks_C_beats_A": 2,
+  "H4_blocks": 4,
+  "H4_mean_C_minus_A": -0.005609930351071157,
+  "H4_holds": false,
+  "H5_blocks_above_0.52": 0,
+  "H5_blocks": 0,
+  "H5_mean_auc": NaN,
+  "H5_holds": false
+}
