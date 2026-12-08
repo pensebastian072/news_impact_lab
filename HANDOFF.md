@@ -4,7 +4,8 @@
 
 Round 1 (SPY, QQQ, GLD, USO, BTC funds/bars, regular hours) and round 2 (futures and
 Bitcoin around the clock, New York clock) are done and committed, 2022 to 2025. 2026
-has not been read or downloaded. Nothing is pushed to GitHub.
+has not been read or downloaded. Public on GitHub since 2026-12-07
+(`pensebastian072/news_impact_lab`, full history, so the pre-registration order is visible).
 
 Verdicts (decided in code, rules in `PREREG.md` and `PREREG_ROUND2.md`):
 
@@ -39,10 +40,10 @@ across a closed market.
 - `data/lse_bars/`: parquet built from the raw cache (`python -m nil.lse parquet`).
 - `data/news_copper/`: empty; the fetch found no history (see Deviation 1).
 
-## Open, his call
+## Open decisions
 
-1. Push to GitHub: public or private. Both workbooks carry Benzinga headlines in the
-   biggest-reaction tables (the full archive stays out).
+1. Published publicly on GitHub 2026-12-07. The result tables quote about 1,000
+   headlines (biggest reactions and their neighbours); the full archive stays out.
 2. Follow-ups the data can now answer (each needs its own pre-registration):
    - does the ES H4 pass survive a comparison model that knows the release calendar
      (time of day plus the scheduled flag) but not the words;

@@ -1,7 +1,9 @@
 # news_impact_lab
 
-Pre-registered event study: what headlines do to SPY, QQQ, GLD, USO and BTC, minute by
-minute. Research only. Resume point: `HANDOFF.md`. Method and pass rules: `PREREG.md`.
+Pre-registered event study: what headlines do to markets, minute by minute. Round 1:
+SPY, QQQ, GLD, USO, BTC (Alpaca bars). Round 2: ES, NQ, GC, CL, HG futures and BTC around
+the clock (London Strategic Edge). Research only. Public on GitHub. Resume point:
+`HANDOFF.md`. Method and pass rules: `PREREG.md`, `PREREG_ROUND2.md`.
 
 ## Rules
 
@@ -12,15 +14,20 @@ minute. Research only. Resume point: `HANDOFF.md`. Method and pass rules: `PRERE
   `src/nil/config.py` is written under "Deviations" with the reason, in the same commit.
   Pass or fail is decided by `run.py::verdicts`, never by eye.
 - **2026 is not read.** The loader skips holdout years unless
-  `NEWS_IMPACT_HOLDOUT_UNLOCK=yes`. Unlocking is his call, once, after the method is
-  frozen. The same year is the locked holdout of `alpaca_gpu_lab`.
-- **Data is read-only from `alpaca_gpu_lab\market_data\raw`**
-  (`NEWS_IMPACT_SRC=D:/repos/alpaca_gpu_lab/market_data/raw`). Never write there.
-- **Read `out/<asset>/inputs.csv` before any result.** That sweep is what caught the
+  `NEWS_IMPACT_HOLDOUT_UNLOCK=yes`. Unlocking is the owner's decision, once, after the
+  method is frozen. The same year is the locked holdout of `alpaca_gpu_lab`.
+- **Round-1 data is read-only** from the Alpaca store that `NEWS_IMPACT_SRC` points at
+  (on the owner's machine: the sibling repo's `alpaca_gpu_lab/market_data/raw`). Never write there.
+- **Read `out/<asset>/inputs.csv` (round 2: `out/round2/<market>/inputs.csv`) before any
+  result.** That sweep is what caught the
   broken Bitcoin bars (baseline check 2.84 where 1.0 is calibrated).
-- **Public repo hygiene.** The headline archive is licensed data: `out/*/events.parquet`
-  and `data/` stay out of git. No machine paths, keys or account details in any file.
-- Results go in `out/news_impact.xlsx`. No dashboard.
+- **Public repo.** The headline archive and the price downloads are licensed data:
+  `data/` and every `events.parquet` stay out of git; result tables may quote individual
+  headlines (see the data notice in `README.md`). No machine paths, keys or account
+  details in any file. Every London Strategic Edge response is cached in `data/lse/`:
+  never request one twice.
+- Results go in `out/news_impact.xlsx` (round 1) and `out/news_impact_round2.xlsx`. No
+  dashboard.
 
 ## Gotchas
 
