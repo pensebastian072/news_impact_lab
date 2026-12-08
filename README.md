@@ -101,14 +101,32 @@ bars_1Min/symbol=SYM/year=YYYY/month=MM/bars.parquet      timestamp (UTC), open,
 Output: `out/news_impact.xlsx` (one sheet per table, every asset stacked),
 `out/impact_curves.png`, and the per-asset tables under `out/<asset>/`.
 
+Round 2 (futures and Bitcoin around the clock, [PREREG_ROUND2.md](PREREG_ROUND2.md)):
+
+```
+set NEWS_IMPACT_LSE_KEY_FILE=<json file with an api_key field>
+.venv/Scripts/python.exe -m nil.lse download      # with PYTHONPATH=src; resumable, cached
+.venv/Scripts/python.exe -m nil.lse parquet       # raw cache -> data/lse_bars
+.venv/Scripts/python.exe run.py round2 checks     # C0 and C1 only
+.venv/Scripts/python.exe run.py round2 all        # checks, six markets, C2, workbook, chart
+```
+
+Output: `out/news_impact_round2.xlsx`, `out/impact_curves_round2.png`,
+`out/round2/checks.csv` and the per-market tables under `out/round2/<market>/`.
+
 ## Layout
 
 | | |
 |---|---|
 | `PREREG.md` | questions, definitions, pass rules, deviations |
-| `src/nil/config.py` | every fixed parameter |
+| `PREREG_ROUND2.md` | round 2: what changes, the checks, deviations |
+| `src/nil/config.py` | every fixed parameter (round 2 in its own block) |
 | `src/nil/grid.py` | minute price grid, the "normal move" baseline, window maths |
 | `src/nil/topics.py` | keyword topics |
-| `src/nil/study.py` | event table, impact curve, topics, biggest reactions, drift |
+| `src/nil/study.py` | event table, impact curve, topics, biggest reactions, drift, H6, H7 |
 | `src/nil/model.py` | walk-forward text models |
+| `src/nil/lse.py` | round 2: metered candle download, cache, parquet |
+| `src/nil/copper_news.py` | round 2: copper headline fetch |
+| `src/nil/checks.py` | round 2: checks C0, C1, C2 |
 | `tests/test_timing.py` | timing and leak guards on made-up prices |
+| `tests/test_round2.py` | round 2: closed markets, New York clock, days with prices, flags |

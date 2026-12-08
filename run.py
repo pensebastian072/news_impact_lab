@@ -123,6 +123,9 @@ def run_market2(market: str) -> dict:
         "topics": study.topics(ev, ref),
         "top_events": study.top_events(ev, grid),
         "drift": study.drift(ev, grid),
+        # as registered, before deviation 3: the move across a closed market (and the
+        # contract roll inside it) is part of the later return
+        "drift_with_reopen_moves": study.drift(ev, grid, reopen_moves=True),
         "model_big_move": model.big_move(ev),
         "model_direction": model.direction(ev),
         "words": model.words(ev),

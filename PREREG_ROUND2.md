@@ -138,3 +138,22 @@ were displayed, nothing was stored or used.
   market's verdict fields are left empty.
 - *Download.* The API's `end` is exclusive and takes a time of day, so each window asks
   for `end = <last day> 23:59:59`; no request names a 2026 date.
+
+**3. Contract rolls: later returns leave out the move across a closed market.** Found in
+the input checks, after C0 and C1 passed and before any result was computed. The
+futures series are continuous contracts that are not back-adjusted. The ES / SPY price
+ratio steps by +0.5 to +1.3 percent once a quarter, on the Tuesday of expiry week. In
+the five such days examined minute by minute, the step is the Monday 18:00 reopening
+move (+0.5 to +1.3 percent; on one of them the 08:30 release minute was larger). For
+NQ / QQQ the largest futures move on 13 of the 16 step days is a reopening; the other 3
+are days whose largest minute was a data release or an ordinary minute. CL
+shows one large weekday reopening gap in most months, GC and HG near the end of the
+months before their delivery months. GLD, USO and CPER trade too thinly on IEX to date
+every roll. The registered rule already leaves the first move after a reopening out of
+every minute measure (H1, H1b, H2, H4 to H7), so those are unaffected. The day-level
+returns are not: "rest of the day" and "next 1, 5, 20 days" (H3, and the day columns of
+the biggest-reaction table) would carry the roll jump. Rule, decided from prices alone:
+in round 2 those returns are the sum of the known one-minute moves, so they leave out
+the move across every closed market (the daily break, weekends, holidays, data gaps).
+This also leaves out real weekend gaps; the table computed as registered, with those
+moves, is kept as `drift_with_reopen_moves.csv`.

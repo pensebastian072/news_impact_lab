@@ -166,7 +166,7 @@ def test_corrupt_day_follows_the_new_york_day():
 def test_next_days_count_only_days_with_prices():
     bars = _bars("2024-01-01 05:00", 50, drop=_futures_closed, day_level=True)
     grid = build_grid(bars, "24h_ny", fill_limit=15)
-    fwd = study._forward(grid)
+    fwd = study._forward(grid, reopen_moves=True)       # steps sit at reopenings here
     row = {str(d): i for i, d in enumerate(grid.days)}
     fri, sat, sun = row["2024-02-09"], row["2024-02-10"], row["2024-02-11"]
     c = grid.closes()
@@ -176,6 +176,23 @@ def test_next_days_count_only_days_with_prices():
     assert np.isclose(fwd[5][fri], np.log(c[row["2024-02-15"]] / c[fri]))   # Sun..Thu
     rank = study._price_day_rank(grid)
     assert rank[sun] - rank[fri] == 1
+
+
+def test_roll_jump_at_a_reopening_stays_out_of_later_returns():
+    # Flat prices, then a 1 percent step at the Monday 18:00 reopening (a contract roll).
+    bars = _bars("2024-01-01 05:00", 50, drop=_futures_closed, day_level=True)
+    bars["close"] = 100.0
+    local = bars["timestamp"].dt.tz_convert(NY).dt.tz_localize(None)
+    bars.loc[(local >= pd.Timestamp("2024-02-12 18:00")).to_numpy(), "close"] = 101.0
+    grid = build_grid(bars, "24h_ny", fill_limit=15)
+    row = {str(d): i for i, d in enumerate(grid.days)}
+    mon = row["2024-02-12"]
+    with_roll = study._forward(grid, reopen_moves=True)
+    without = study._forward(grid)
+    assert np.isclose(with_roll[1][row["2024-02-09"]], 0.0)          # Fri -> Sun: before it
+    assert np.isclose(with_roll[1][row["2024-02-11"]], np.log(1.01))   # Sun -> Mon: Monday's close is after 18:00
+    assert np.isclose(without[1][row["2024-02-11"]], 0.0)
+    assert np.isclose(study._day_log_closes(grid)[mon], study._day_log_closes(grid)[mon - 1])
 
 
 # ------------------------------------------------------------------- flags

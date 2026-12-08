@@ -99,7 +99,8 @@ def build() -> None:
 
 # --------------------------------------------------------------------------- round 2
 SHEETS2 = ["inputs", "h1", "h6_time_of_day", "h7_scheduled", "decay", "topics",
-           "top_events", "drift", "model_big_move", "model_direction", "words", "curve"]
+           "top_events", "drift", "drift_with_reopen_moves", "model_big_move",
+           "model_direction", "words", "curve"]
 
 
 def _done2() -> list[str]:

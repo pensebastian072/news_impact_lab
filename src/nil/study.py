@@ -257,12 +257,35 @@ def topics(ev: pd.DataFrame, ref: dict) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- forward returns
-def _forward(grid: Grid) -> dict[int, np.ndarray]:
+def _day_path(grid: Grid, reopen_moves: bool = False) -> np.ndarray:
+    """Log price path used for day-level returns.
+
+    Round 1, and round 2 with reopen_moves=True: the log price. Round 2 by default
+    (deviation 3 in PREREG_ROUND2.md): the running sum of known one-minute moves, which
+    leaves out the move across every closed market. The continuous futures change
+    contract at a reopening, so that move holds the roll jump.
+    """
+    if not grid.strict or reopen_moves:
+        return np.log(grid.price)
+    path = np.cumsum(np.nan_to_num(grid.r))
+    path[np.isnan(grid.price)] = np.nan
+    return path
+
+
+def _day_log_closes(grid: Grid, reopen_moves: bool = False) -> np.ndarray:
+    """Per day: the path at the last known price of the day."""
+    if not grid.strict or reopen_moves:
+        return np.log(grid.closes())
+    block = _day_path(grid).reshape(len(grid.days), grid.width)
+    return pd.DataFrame(block).ffill(axis=1).iloc[:, -1].to_numpy(copy=True)
+
+
+def _forward(grid: Grid, reopen_moves: bool = False) -> dict[int, np.ndarray]:
     """Close-to-close log return over the next k trading days, per day index.
 
     Round 2 (strict grid, one row per calendar day): k counts days that have prices.
     """
-    c = np.log(grid.closes())
+    c = _day_log_closes(grid, reopen_moves)
     out = {}
     if grid.strict:
         pos = np.where(np.isfinite(c))[0]
@@ -291,15 +314,15 @@ def _price_day_rank(grid: Grid) -> np.ndarray:
 def top_events(ev: pd.DataFrame, grid: Grid, n: int = 60) -> pd.DataFrame:
     """Largest 15-minute reactions, at most one per half hour and three per day."""
     d = ev[ev["measured"]].copy()
-    win = Windows(grid)
+    path = _day_path(grid)
     fwd = _forward(grid)
-    logc = np.log(grid.closes())
+    logc = _day_log_closes(grid)
     di = grid.day_of(d["e"].values)
     d["abs_z"] = d["z_15"].abs()
     d["half_hour"] = d["col"] // 30
     near = d.groupby(["day", "half_hour"])["id"].transform("size")
     d["headlines_same_half_hour"] = near
-    d["to_close_pct"] = (logc[di] - take(win.logp, d["e"].values - 1)) * 100
+    d["to_close_pct"] = (logc[di] - take(path, d["e"].values - 1)) * 100
     for k in (1, 5, 20):
         d[f"next_{k}d_pct"] = fwd[k][di] * 100
     everyone = d[["ts", "headline"]].sort_values("ts")
@@ -350,20 +373,20 @@ def _spaced(day_idx: np.ndarray, k: int) -> np.ndarray:
     return keep
 
 
-def drift(ev: pd.DataFrame, grid: Grid) -> pd.DataFrame:
+def drift(ev: pd.DataFrame, grid: Grid, reopen_moves: bool = False) -> pd.DataFrame:
     d = ev[ev["measured"] & (ev["z_15"].abs() >= config.BIG_Z)].copy()
     d = d[d["col"] <= grid.n_min - 30]             # leave room after the first 15 minutes
     d["abs_z"] = d["z_15"].abs()
     d = d.sort_values("abs_z", ascending=False).drop_duplicates("day").sort_values("ts")
-    win = Windows(grid)
-    fwd = _forward(grid)
-    logc = np.log(grid.closes())
+    path = _day_path(grid, reopen_moves)
+    fwd = _forward(grid, reopen_moves)
+    logc = _day_log_closes(grid, reopen_moves)
     e = d["e"].values
     di = grid.day_of(e)
     rank = _price_day_rank(grid)[di]               # round 2: spacing in days with prices
     s = np.sign(d["ret_15"].values)
     later = {
-        "rest of the day": (logc[di] - take(win.logp, e - 1 + 15), 1),
+        "rest of the day": (logc[di] - take(path, e - 1 + 15), 1),
         "next 1 day": (fwd[1][di], 1),
         "next 5 days": (fwd[5][di], 5),
         "next 20 days": (fwd[20][di], 20),
