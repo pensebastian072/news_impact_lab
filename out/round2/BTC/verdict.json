@@ -1,0 +1,20 @@
+{
+  "market": "BTC",
+  "round": 2,
+  "headlines_measured": 17789,
+  "days": 1437,
+  "thin": false,
+  "H1_t_all": -1.6749873662463008,
+  "H1_t_fresh": -1.257379732108317,
+  "H1_holds": false,
+  "H1b_t_all": -0.4465466750923342,
+  "H1b_t_fresh": -0.6201241425971118,
+  "H4_blocks_C_beats_A": 0,
+  "H4_blocks": 6,
+  "H4_mean_C_minus_A": -0.01777506485683043,
+  "H4_holds": false,
+  "H5_blocks_above_0.52": 1,
+  "H5_blocks": 6,
+  "H5_mean_auc": 0.5053213940462256,
+  "H5_holds": false
+}

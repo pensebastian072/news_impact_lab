@@ -1,0 +1,20 @@
+{
+  "market": "CL",
+  "round": 2,
+  "headlines_measured": 5052,
+  "days": 992,
+  "thin": false,
+  "H1_t_all": 9.137451003100491,
+  "H1_t_fresh": 7.786921363572468,
+  "H1_holds": true,
+  "H1b_t_all": 8.892383634117472,
+  "H1b_t_fresh": 8.175572427534775,
+  "H4_blocks_C_beats_A": 5,
+  "H4_blocks": 6,
+  "H4_mean_C_minus_A": 0.03487432146296188,
+  "H4_holds": true,
+  "H5_blocks_above_0.52": 2,
+  "H5_blocks": 6,
+  "H5_mean_auc": 0.5013593985011545,
+  "H5_holds": false
+}

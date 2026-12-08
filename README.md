@@ -10,6 +10,10 @@ prices are one-minute bars, so the reaction is measured minute by minute.
 The questions, definitions and pass rules were written and committed in
 [PREREG.md](PREREG.md) before any result was computed. 2026 has not been read.
 
+A second round ([below](#round-2-around-the-clock-2022-to-2025)) repeats the study on
+futures and Bitcoin prices that trade about 23 hours a day, which brings in the 08:30
+data releases and the hours outside regular trading.
+
 **This is research, not a trading system.** Nothing here places, sizes or blocks a trade.
 
 ## Results (2022 to 2025)
@@ -79,6 +83,117 @@ false Bitcoin fund approval post on 2024-01-09.
   chance.
 - Single stocks are not tested. "A company stops reporting a number and drifts for
   weeks" is a different study.
+
+## Round 2: around the clock (2022 to 2025)
+
+Same questions, same headlines, same pass rules, on prices that trade around the clock:
+S&P 500 futures (ES), Nasdaq 100 futures (NQ), gold (GC), oil (CL) and copper (HG)
+futures, and Bitcoin (BTC), one-minute candles from London Strategic Edge. Minutes are
+placed on the New York clock. A gap of more than 15 minutes without a trade counts as a
+closed market, and nothing is measured across it. Written and committed in
+[PREREG_ROUND2.md](PREREG_ROUND2.md) before any price was downloaded. 2026 has not been
+read or downloaded.
+
+![Round 2: size of the one-minute move around a headline](out/impact_curves_round2.png)
+
+Checks before any result (all passed): every market's baseline check was between 1.09
+and 1.17, under the 1.5 limit. ES and the SPY bars of round 1 move together minute by
+minute (correlation 0.88; 0.10 and 0.01 when shifted one minute either way). On
+regular-hours headlines, ES and CL show the same direction of effect as SPY and USO did
+in round 1.
+
+| | ES | NQ | GC | CL | HG | BTC |
+|---|---:|---:|---:|---:|---:|---:|
+| Headlines measured | 33,526 | 4,785 | 1,786 | 5,052 | 39 | 17,789 |
+| Days | 1,076 | 1,015 | 776 | 992 | 35 | 1,437 |
+| Move size in the first 2 minutes (1.0 = normal) | 1.26 | 1.08 | 1.12 | 1.35 | 2.43 | 1.21 |
+| Move size in the half hour before | 1.11 | 1.06 | 1.09 | 1.15 | 1.32 | 1.20 |
+| **H1** the price moves more right after a headline | **yes** (t 6.9 / 4.3) | no (-0.8 / -0.5) | no (0.9 / 1.0) | **yes** (9.1 / 7.8) | too few | no (-1.7 / -1.3) |
+| Round 1, same headlines | SPY yes (7.6 / 3.5) | QQQ no | GLD no | USO yes (7.2 / 6.4) | not run | no |
+| **H1b** the price was already moving in the 5 minutes before | no (2.2 / 0.1) | no | no | **yes** (8.9 / 8.2) | too few | no |
+| **H4** the words add to "was the market already moving" | **yes** (5 of 6 blocks) | no (4 of 6) | no (2 of 5) | **yes** (5 of 6) | too few | no (0 of 6) |
+| **H5** the words give the direction (AUC, 0.50 = coin flip) | no (0.50) | no (0.46) | no (0.48) | no (0.50) | too few | no (0.51) |
+
+The two t-values are for all headlines and for fresh headlines, counted per day.
+"Too few": copper had 39 measured headlines on 35 days, under the registered minimum of
+300 headlines and 100 days, so it gets no verdict (see below).
+
+**Time of day (H6)**, New York clock. Extra move size in the first five minutes over the
+half hour before, all headlines (t per day in brackets):
+
+| | ES | NQ | GC | CL | BTC |
+|---|---:|---:|---:|---:|---:|
+| Regular, 09:30 to 16:00 | +0.05 (8.5) | +0.02 (1.0) | 0.00 (0.0) | +0.14 (9.0) | 0.00 (-0.4) |
+| Early, 04:00 to 09:30 | +0.10 (6.2) | -0.01 (-0.7) | +0.03 (1.6) | +0.04 (1.7) | -0.03 (-2.5) |
+| Late, 16:00 to 04:00 | -0.05 (-2.5) | -0.07 (-2.1) | -0.07 (-1.3) | +0.15 (3.0) | -0.02 (-1.6) |
+
+**Scheduled data (H7).** The 2,089 S&P headlines published in the first five minutes
+after 08:30 or 10:00 with an economic-data topic are the strongest effect in the whole
+study. In the five minutes after them, ES moves 1.57 times normal against 1.06 in the
+half hour before (+0.36, t 7.7, 668 days). At 08:30 alone it is +0.39 (t 5.8), at 10:00
++0.24 (t 5.9). The other markets have almost no such headlines in this feed (NQ 27,
+GC 2, CL 3, BTC 3, copper 0), so H7 is an S&P result only.
+
+What the numbers say:
+
+1. **Round 1 holds up on better prices.** S&P and oil move more right after a headline,
+   Nasdaq, gold and Bitcoin do not, exactly as with the funds. On S&P the extra move is
+   about the same as on SPY (+0.06 against +0.05). On oil it is about half of what USO
+   showed (+0.12 against +0.23); the t-values are higher only because more headlines
+   are measured.
+2. **The scheduled data releases are where the news is.** An 08:30 or 10:00 data
+   headline comes with an S&P move about half as large again as normal. That is why the
+   early hours show the biggest effect on ES: 1,354 of its 8,235 early headlines are
+   08:30 releases.
+3. **Outside regular hours is not generally louder.** ES early is larger, ES late is
+   smaller than the half hour before. Oil late is about as large as oil in regular hours.
+   Nasdaq, gold and Bitcoin show nothing at any hour.
+4. **Oil still moves before its headlines** (t 8.9 and 8.2 for the five minutes before).
+   On S&P the fresh headlines show no lead at all (t 0.1).
+5. **The words now pass H4 on S&P and oil, against expectation.** Model C (words plus
+   the move before) beat model A (the move before only) in 5 of 6 half-years on both, by
+   0.036 and 0.035 AUC on average. Three things to weigh against it. In round 1 the same
+   test failed on SPY and USO (3 of 6 each), and a test that failed once and passes once
+   is one new observation, not a confirmation. On S&P the words that carry it are
+   "Powell says", "CPI", "FOMC", "nonfarm payrolls": the text may mostly be telling the
+   model that a scheduled release or press conference is under way, which model A
+   cannot know. That was not tested. And the margin shrinks: on S&P the last two
+   half-years were -0.03 and +0.01; on oil one half-year was -0.14. On oil the words
+   are about content: Iran, Israel, OPEC, missiles.
+6. **No sign that the first move keeps going.** After a large first reaction, the rest
+   of the day went the same way 47 to 53 percent of the time. No later-return average
+   is more than 2 standard errors from zero in any market.
+7. **The words do not give the direction.** As expected, in every market.
+
+Examples of the largest reactions (all in `out/round2/<market>/top_events.csv`): ES fell
+2.8 percent in 15 minutes during the tariff announcement after the close on 2025-04-02
+(34 times normal) and rose 4.9 percent on the tariff pause on 2025-04-09. Oil fell 4.9
+percent after a circulated tweet about an Iran nuclear deal on 2022-03-03. Bitcoin gave
+back 4.7 percent after the false report of a fund approval on 2023-10-16. Copper rose
+13 percent in the four minutes before the feed's 13:00 headline about a 50 percent
+copper tariff on 2025-07-08, then fell 2.5 percent in the 15 minutes after it.
+
+### What round 2 does and does not show
+
+- **Copper is not measured.** The news API no longer serves 2022 to 2025 history, so the
+  copper set is the 46 matching headlines already in the archive (39 measurable). The
+  registered minimum is 300, so copper gets no verdict. Its prices are downloaded and
+  passed the checks.
+- **Futures change contract four to twelve times a year**, and these price series jump
+  when they do. In every case checked the jump sits at the reopening after the daily
+  break. Minute measures never use the first move after a reopening. Day-level returns
+  (H3) leave out every move across a closed market, which also drops real weekend gaps.
+  The as-registered version is in `drift_with_reopen_moves.csv`; it changes no
+  conclusion (Deviation 3 in PREREG_ROUND2.md).
+- **Headlines in closed hours are counted, not measured** (966 on ES). Headlines in the
+  first half hour after a reopening have no "before" window, so they drop out of H1.
+- **The H4 pass may be the clock, not the words.** See point 5. A model that knows only
+  the release calendar is the obvious next check, and it would have to be registered
+  first.
+- **The feed's timestamp is late on the biggest news.** On the copper tariff and on many
+  oil headlines the price moved first. A faster feed would show sharper reactions.
+- **Six markets, five judged tests, plus the time-of-day and scheduled-data tables.**
+  Several "significant" numbers are expected by chance. Nothing here is a trading rule.
 
 ## Run it
 

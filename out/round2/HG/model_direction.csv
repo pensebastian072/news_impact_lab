@@ -1,0 +1,7 @@
+block,train,test,note
+2023-01 to 2023-07,0,0,too few rows
+2023-07 to 2024-01,0,0,too few rows
+2024-01 to 2024-07,0,0,too few rows
+2024-07 to 2025-01,0,1,too few rows
+2025-01 to 2025-07,1,5,too few rows
+2025-07 to 2026-01,6,5,too few rows

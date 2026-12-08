@@ -1,0 +1,39 @@
+check,market,measure,value,rule,passed
+C0 inputs,ES,median 1-minute bars per day with bars,1379.0,reported,
+C0 inputs,ES,share of known one-minute moves with no change in price,0.14852927346483924,reported,
+C0 inputs,ES,"largest one-minute move, percent",2.5466319160029727,reported,
+C0 inputs,ES,"days dropped for corrupt bars (whole grid, New York days)",0.0,reported,
+C0 inputs,ES,baseline check: mean squared z at 1 minute,1.1570642518621739,<= 1.5,True
+C0 inputs,NQ,median 1-minute bars per day with bars,1380.0,reported,
+C0 inputs,NQ,share of known one-minute moves with no change in price,0.03766536535765021,reported,
+C0 inputs,NQ,"largest one-minute move, percent",3.530613495060031,reported,
+C0 inputs,NQ,"days dropped for corrupt bars (whole grid, New York days)",0.0,reported,
+C0 inputs,NQ,baseline check: mean squared z at 1 minute,1.1729930544140008,<= 1.5,True
+C0 inputs,GC,median 1-minute bars per day with bars,1373.0,reported,
+C0 inputs,GC,share of known one-minute moves with no change in price,0.11754688565222117,reported,
+C0 inputs,GC,"largest one-minute move, percent",1.2748622568262924,reported,
+C0 inputs,GC,"days dropped for corrupt bars (whole grid, New York days)",0.0,reported,
+C0 inputs,GC,baseline check: mean squared z at 1 minute,1.1428431921571558,<= 1.5,True
+C0 inputs,CL,median 1-minute bars per day with bars,1348.0,reported,
+C0 inputs,CL,share of known one-minute moves with no change in price,0.1718658046597486,reported,
+C0 inputs,CL,"largest one-minute move, percent",3.1398805795116225,reported,
+C0 inputs,CL,"days dropped for corrupt bars (whole grid, New York days)",0.0,reported,
+C0 inputs,CL,baseline check: mean squared z at 1 minute,1.0882535829079818,<= 1.5,True
+C0 inputs,HG,median 1-minute bars per day with bars,1283.0,reported,
+C0 inputs,HG,share of known one-minute moves with no change in price,0.21774361604358236,reported,
+C0 inputs,HG,"largest one-minute move, percent",4.416998755981183,reported,
+C0 inputs,HG,"days dropped for corrupt bars (whole grid, New York days)",1.0,reported,
+C0 inputs,HG,baseline check: mean squared z at 1 minute,1.1339406822916018,<= 1.5,True
+C0 inputs,BTC,median 1-minute bars per day with bars,1440.0,reported,
+C0 inputs,BTC,share of known one-minute moves with no change in price,0.0277383607000473,reported,
+C0 inputs,BTC,"largest one-minute move, percent",4.476449573919972,reported,
+C0 inputs,BTC,"days dropped for corrupt bars (whole grid, New York days)",1.0,reported,
+C0 inputs,BTC,baseline check: mean squared z at 1 minute,1.1746358414894866,<= 1.5,True
+C1 alignment,ES vs Alpaca SPY,"minutes compared (regular hours, 2024)",90341.0,reported,
+C1 alignment,ES vs Alpaca SPY,"correlation, futures minute t vs SPY minute t+1",0.10354935686769652,reported,
+C1 alignment,ES vs Alpaca SPY,"correlation, futures minute t vs SPY minute t-1",0.005446572089229735,reported,
+C1 alignment,ES vs Alpaca SPY,correlation at no shift,0.8784896890516919,> 0.8 and both shifts < 0.5 x this,True
+C2 agreement with round 1,ES,"round 1 SPY: H1 difference, all headlines",0.049095024332794585,reported,
+C2 agreement with round 1,ES,"round 2 ES: H1 difference, regular-hours headlines",0.05328618173387002,same sign as round 1 SPY,True
+C2 agreement with round 1,CL,"round 1 USO: H1 difference, all headlines",0.23272365837490194,reported,
+C2 agreement with round 1,CL,"round 2 CL: H1 difference, regular-hours headlines",0.13534585400537685,same sign as round 1 USO,True

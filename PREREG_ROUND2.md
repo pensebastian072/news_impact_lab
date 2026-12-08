@@ -137,7 +137,9 @@ were displayed, nothing was stored or used.
 - *Thin.* Counted on measured headlines and on days with a measured headline; a thin
   market's verdict fields are left empty.
 - *Download.* The API's `end` is exclusive and takes a time of day, so each window asks
-  for `end = <last day> 23:59:59`; no request names a 2026 date.
+  for `end = <last day> 23:59:59`; no request names a 2026 date. The second of the two
+  probes that settled this (end = 12:00) re-requested half of 1 November 2021, already
+  held from the first probe: 720 rows, 89 KB paid twice. Nothing else was.
 
 **3. Contract rolls: later returns leave out the move across a closed market.** Found in
 the input checks, after C0 and C1 passed and before any result was computed. The

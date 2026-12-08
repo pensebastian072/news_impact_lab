@@ -1,0 +1,33 @@
+check,value
+first headline,2022-01-03 10:26:24+00:00
+last headline,2025-12-31 15:30:52+00:00
+headlines tagged to the asset,5229
+headlines with no price at the minute (closed market or no data),132
+headlines measured (15 minute move available),5052
+share measured,0.9661503155479059
+days with a measured headline,992
+measured: regular hours (09:30-16:00 New York),3497
+measured: early (04:00-09:30),1242
+measured: late (16:00-04:00),313
+measured: scheduled data headlines,3
+fresh share of measured,0.6589469517022961
+price-describing share of measured,0.19596199524940616
+exact duplicate headline text share,0.0019124115509657677
+calendar days in the sample,1461
+days with prices in the sample,1244
+days with prices that are Saturdays,0
+"days dropped for corrupt bars (whole grid, New York days)",0
+first day with prices,2022-01-02
+last day with prices,2025-12-31
+last bar (UTC),2025-12-31 21:59:00+00:00
+median 1-minute bars per day with bars,1348.0
+minutes per calendar day,1440
+share of minutes with a known price,0.674096414175983
+known minutes per day with prices,1140.0249196141478
+share of known minutes filled from the last price (gap up to 15),0.014959903144216823
+share of known one-minute moves with no change in price,0.1718658046597486
+"largest one-minute move, percent",3.1398805795116225
+one-minute moves above 2 percent,6
+baseline check: mean squared z at 1 minute (1.0 = calibrated),1.0882535829079818
+baseline check: mean squared z at 15 minutes,0.9525803336598876
+any minute: share of big 15 minute moves,0.041927117493740625
